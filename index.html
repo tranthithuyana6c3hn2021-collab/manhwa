@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#efe6d5">
+<title>My Little Archive — A personal library</title>
+<style>
+:root{
+ --paper:#f4eddf;--paper2:#e9ddc9;--ink:#30271f;--muted:#796b5b;
+ --brown:#72513a;--brown2:#9a7655;--line:#d4c4ad;--olive:#687052;
+ --red:#8b5144;--shadow:0 12px 32px rgba(58,43,29,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
+header{padding:42px 20px 30px;text-align:center;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#eee3d0,#f4eddf)}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--brown2)}
+h1{font-size:clamp(36px,7vw,64px);font-weight:400;letter-spacing:-2px;margin:12px 0 8px}
+.subtitle{font-style:italic;color:var(--muted);font-size:16px}
+.ornament{color:var(--brown2);font-size:20px;margin-top:18px}
+.wrap{max-width:1160px;margin:auto;padding:28px 22px 70px}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+.search{flex:1;min-width:210px;max-width:360px}
+input,select,textarea{font:14px Georgia,serif;color:var(--ink);background:#fbf7ef;border:1px solid var(--line);border-radius:3px;padding:11px 12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--brown2);box-shadow:0 0 0 2px #9a76551a}
+button{font:13px Georgia,serif;cursor:pointer;border:1px solid var(--brown);background:var(--brown);color:#fffaf1;padding:11px 16px;border-radius:3px;transition:.2s}
+button:hover{background:#513a2a}
+button.secondary{background:transparent;color:var(--brown)}
+button.secondary:hover{background:#e9ddc9}
+button.iconbtn{padding:7px 10px;background:transparent;color:var(--brown);border-color:var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:22px}
+.tab{background:transparent;color:var(--muted);border:1px solid transparent;padding:9px 13px}
+.tab.active{color:var(--brown);border-color:var(--line);background:#ede2d0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:25px}
+.filters select{width:auto;min-width:155px}
+.count{font:12px Arial,sans-serif;color:var(--muted);margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
+.card{background:#fbf7ef;border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:360px}
+.cover{height:235px;background:linear-gradient(145deg,#d9c8ad,#bda486);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;color:#fffaf1;text-align:center;padding:20px}
+.cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.cover .placeholder{position:relative;text-shadow:0 2px 6px #49342188}
+.cover .placeholder small{display:block;font:10px Arial,sans-serif;letter-spacing:2px;margin-bottom:12px}
+.cover .placeholder strong{font-size:24px;font-weight:400;line-height:1.15}
+.cardbody{padding:15px 15px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.category{font:10px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--olive)}
+.card h3{font-size:19px;font-weight:400;margin:0;line-height:1.2}
+.meta{font:12px Arial,sans-serif;color:var(--muted)}
+.stars{color:#a07842;letter-spacing:1px;font-size:13px}
+.cardbottom{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.status{font:10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.7px;color:var(--olive);border:1px solid #c9cbb7;padding:5px 7px}
+.heart{position:absolute;right:10px;top:10px;background:#fbf7efdd;color:var(--red);border:1px solid #d4c4ad;border-radius:50%;width:34px;height:34px;padding:0;font-size:18px;z-index:2}
+.empty{grid-column:1/-1;text-align:center;padding:65px 20px;color:var(--muted);border:1px dashed var(--line);font-style:italic}
+footer{text-align:center;border-top:1px solid var(--line);padding:24px;color:var(--muted);font-style:italic;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#20170f99;z-index:10;padding:20px;overflow:auto;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.dialog{width:min(680px,100%);max-height:92vh;overflow:auto;background:var(--paper);border:1px solid var(--brown2);box-shadow:0 20px 60px #0004;padding:25px}
+.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dialog h2{font-size:27px;font-weight:400;margin:0}
+.close{background:transparent;color:var(--brown);border:0;font-size:25px;padding:0 5px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font:11px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+textarea{min-height:115px;resize:vertical}
+.formactions{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.detail-rating{font-size:15px;color:#a07842;margin:10px 0}
+.review{white-space:pre-wrap;line-height:1.65;color:#514538}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.notice{font:12px Arial,sans-serif;color:var(--muted);line-height:1.5;margin-top:12px}
+@media(max-width:600px){.wrap{padding:22px 14px 50px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.cover{height:210px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{min-height:315px}.card h3{font-size:16px}.cover{height:185px}.toolbar{align-items:stretch}.search{max-width:none}.count{width:100%;margin:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">A personal collection · Est. 2026</div>
+ <h1>My Little Archive</h1>
+ <div class="subtitle">A quiet corner for stories that stay with me.</div>
+ <div class="ornament">✦ &nbsp; ❦ &nbsp; ✦</div>
+</header>
+<main class="wrap">
+ <div class="toolbar">
+  <div class="search"><input id="search" type="search" placeholder="Tìm tên tác phẩm, tác giả..."></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <button id="addBtn">＋ Thêm tác phẩm</button>
+   <button class="secondary" id="exportBtn">Xuất dữ liệu</button>
+   <button class="secondary" id="importBtn">Nhập dữ liệu</button>
+   <input id="importFile" type="file" accept="application/json" hidden>
+  </div>
+ </div>
+ <nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="all">Tất cả</button>
+  <button class="tab" data-tab="Manga / Manhwa">Manga / Manhwa</button>
+  <button class="tab" data-tab="Anime">Anime</button>
+  <button class="tab" data-tab="Phim điện ảnh">Phim điện ảnh</button>
+  <button class="tab" data-tab="Phim truyền hình">Phim truyền hình</button>
+  <button class="tab" data-tab="favorites">♥ Yêu thích</button>
+  <button class="tab" data-tab="wishlist">♡ Muốn xem/đọc</button>
+ </nav>
+ <div class="filters">
+  <select id="statusFilter" aria-label="Lọc trạng thái">
+   <option value="all">Mọi trạng thái</option><option value="completed">Đã xem / đọc</option><option value="progress">Đang xem / đọc</option><option value="wishlist">Muốn xem / đọc</option>
+  </select>
+  <select id="sortFilter" aria-label="Sắp xếp">
+   <option value="newest">Mới thêm trước</option><option value="rating">Điểm cao trước</option><option value="az">Tên A–Z</option>
+  </select>
+  <div class="count" id="count"></div>
+ </div>
+ <section class="grid" id="grid"></section>
+</main>
+<footer>“Some stories never really end.”<br><span style="font-size:11px">MY LITTLE ARCHIVE · YOUR PERSONAL LIBRARY</span></footer>
+
+<div class="modal" id="editModal">
+ <div class="dialog">
+  <div class="dialoghead"><h2 id="formTitle">Thêm vào thư viện</h2><button class="close" data-close="editModal">×</button></div>
+  <form id="workForm">
+   <input type="hidden" id="workId">
+   <div class="formgrid">
+    <div class="field"><label for="title">Tên tác phẩm *</label><input id="title" required placeholder="Tên truyện / phim"></div>
+    <div class="field"><label for="creator">Tác giả / Đạo diễn</label><input id="creator" placeholder="Không bắt buộc"></div>
+    <div class="field"><label for="category">Danh mục *</label><select id="category" required><option>Manga / Manhwa</option><option>Anime</option><option>Phim điện ảnh</option><option>Phim truyền hình</option></select></div>
+    <div class="field"><label for="status">Trạng thái</label><select id="status"><option value="completed">Đã xem / đọc</option><option value="progress">Đang xem / đọc</option><option value="wishlist">Muốn xem / đọc</option></select></div>
+    <div class="field"><label for="rating">Đánh giá (1–10)</label><input id="rating" type="number" min="1" max="10" step="0.5" placeholder="Ví dụ: 8.5"></div>
+    <div class="field"><label for="year">Năm phát hành</label><input id="year" type="number" min="1900" max="2100" placeholder="2026"></div>
+    <div class="field full"><label for="cover">Link ảnh bìa (không bắt buộc)</label><input id="cover" type="url" placeholder="https://..."></div>
+    <div class="field full"><label for="review">Review / Cảm nhận của bạn</label><textarea id="review" placeholder="Điều gì khiến tác phẩm này đáng nhớ?"></textarea></div>
+    <div class="field full"><label><input id="favorite" type="checkbox" style="width:auto;margin-right:7px"> Đánh dấu là tác phẩm yêu thích</label></div>
+   </div>
+   <div class="formactions"><button type="button" class="secondary" data-close="editModal">Hủy</button><button type="submit">Lưu vào thư viện</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modal" id="detailModal">
+ <div class="dialog">
+  <div class="dialoghead"><h2>Chi tiết tác phẩm</h2><button class="close" data-close="detailModal">×</button></div>
+  <div id="detailContent"></div>
+ </div>
+</div>
+<script>
+const KEY='myLittleArchive_v1';
+const samples=[
+ {id:'s1',title:'Olgami (Trapped)',creator:'Haemuri',category:'Manga / Manhwa',status:'completed',rating:9,year:2019,favorite:true,review:'Một câu chuyện có bầu không khí căng thẳng, nhiều nút thắt và tâm lý nhân vật cuốn hút. Đây là một trong những tác phẩm khiến mình muốn đọc tiếp ngay sau mỗi chương.',cover:''},
+ {id:'s2',title:'The Apothecary Diaries',creator:'Natsu Hyuuga',category:'Anime',status:'completed',rating:9,year:2023,favorite:true,review:'Thế giới cổ trang thú vị, nhân vật chính thông minh và những vụ việc được giải quyết rất duyên dáng.',cover:''},
+ {id:'s3',title:'Little Women',creator:'Greta Gerwig',category:'Phim điện ảnh',status:'completed',rating:8.5,year:2019,favorite:false,review:'Một bộ phim ấm áp về gia đình, trưởng thành và lựa chọn con đường riêng.',cover:''},
+ {id:'s4',title:'Lovely Runner',creator:'Kim Tae-yeop',category:'Phim truyền hình',status:'completed',rating:9.5,year:2024,favorite:true,review:'Một câu chuyện tình cảm vừa đáng yêu vừa cảm động. Nhịp phim và cảm xúc nhân vật để lại nhiều ấn tượng.',cover:''}
+];
+let works=[];
+try{works=JSON.parse(localStorage.getItem(KEY))||samples}catch(e){works=samples}
+let activeTab='all',selectedId=null;
+const $=id=>document.getElementById(id);
+const statusNames={completed:'Đã xem / đọc',progress:'Đang xem / đọc',wishlist:'Muốn xem / đọc'};
+function save(){localStorage.setItem(KEY,JSON.stringify(works))}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),st=$('statusFilter').value,sort=$('sortFilter').value;
+ let list=works.filter(w=>(activeTab==='all'||w.category===activeTab||(activeTab==='favorites'&&w.favorite)||(activeTab==='wishlist'&&w.status==='wishlist'))&&(st==='all'||w.status===st)&&(!q||[w.title,w.creator,w.review].join(' ').toLowerCase().includes(q)));
+ if(sort==='rating')list.sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0));
+ if(sort==='az')list.sort((a,b)=>a.title.localeCompare(b.title,'vi'));
+ if(sort==='newest')list.reverse();
+ $('count').textContent=`${list.length} tác phẩm`;
+ $('grid').innerHTML=list.length?list.map(w=>`
+ <article class="card">
+  <button class="heart" title="Yêu thích" data-heart="${esc(w.id)}">${w.favorite?'♥':'♡'}</button>
+  <div class="cover">${w.cover?`<img src="${esc(w.cover)}" alt="Bìa ${esc(w.title)}" onerror="this.remove()">`:''}<div class="placeholder"><small>MY LITTLE ARCHIVE</small><strong>${esc(w.title)}</strong></div></div>
+  <div class="cardbody">
+   <div class="category">${esc(w.category)}</div><h3>${esc(w.title)}</h3>
+   <div class="meta">${esc(w.creator||'Chưa cập nhật tác giả')}${w.year?' · '+esc(w.year):''}</div>
+   ${w.rating?`<div class="stars">★ ${Number(w.rating).toFixed(1)} / 10</div>`:''}
+   <div class="cardbottom"><span class="status">${statusNames[w.status]||''}</span><button class="iconbtn" data-detail="${esc(w.id)}">Đọc thêm ↗</button></div>
+  </div>
+ </article>`).join(''):`<div class="empty">Chưa có tác phẩm nào ở đây.<br>Hãy thêm câu chuyện đầu tiên vào thư viện của bạn.</div>`;
+}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+function resetForm(){ $('workForm').reset();$('workId').value='';$('formTitle').textContent='Thêm vào thư viện'}
+function fillForm(w){
+ $('workId').value=w.id;$('title').value=w.title;$('creator').value=w.creator||'';
+ $('category').value=w.category;$('status').value=w.status;$('rating').value=w.rating||'';
+ $('year').value=w.year||'';$('cover').value=w.cover||'';$('review').value=w.review||'';
+ $('favorite').checked=!!w.favorite;$('formTitle').textContent='Chỉnh sửa tác phẩm';
+}
+function showDetail(id){
+ const w=works.find(x=>x.id===id);if(!w)return;selectedId=id;
+ $('detailContent').innerHTML=`<div class="category">${esc(w.category)}</div><h2 style="margin:8px 0">${esc(w.title)}</h2><div class="meta">${esc(w.creator||'Chưa cập nhật tác giả')}${w.year?' · '+esc(w.year):''}</div><div class="detail-rating">${w.rating?'★ '+Number(w.rating).toFixed(1)+' / 10':'Chưa chấm điểm'}</div><p class="meta">${esc(statusNames[w.status]||'')}</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="review">${esc(w.review||'Bạn chưa viết review cho tác phẩm này.')}</div><div class="detail-actions"><button id="editCurrent">Chỉnh sửa</button><button class="secondary" id="deleteCurrent">Xóa tác phẩm</button></div>`;
+ openModal('detailModal');
+ $('editCurrent').onclick=()=>{closeModal('detailModal');fillForm(w);openModal('editModal')};
+ $('deleteCurrent').onclick=()=>{if(confirm('Bạn có chắc muốn xóa tác phẩm này?')){works=works.filter(x=>x.id!==id);save();closeModal('detailModal');render()}};
+}
+$('addBtn').onclick=()=>{resetForm();openModal('editModal')};
+$('workForm').onsubmit=e=>{
+ e.preventDefault();
+ const id=$('workId').value||('w'+Date.now());
+ const item={id,title:$('title').value.trim(),creator:$('creator').value.trim(),category:$('category').value,status:$('status').value,rating:$('rating').value?Number($('rating').value):'',year:$('year').value,cover:$('cover').value.trim(),review:$('review').value.trim(),favorite:$('favorite').checked};
+ const i=works.findIndex(w=>w.id===id);if(i>=0)works[i]=item;else works.unshift(item);
+ save();closeModal('editModal');render();
+};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;activeTab=b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));render()};
+$('grid').onclick=e=>{
+ const heart=e.target.closest('[data-heart]');if(heart){const w=works.find(x=>x.id===heart.dataset.heart);w.favorite=!w.favorite;save();render();return}
+ const detail=e.target.closest('[data-detail]');if(detail)showDetail(detail.dataset.detail);
+};
+$('search').oninput=render;$('statusFilter').onchange=render;$('sortFilter').onchange=render;
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify(works,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='my-little-archive-backup.json';a.click();URL.revokeObjectURL(url);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error('invalid');works=data;save();render();alert('Đã nhập dữ liệu thành công!')}
+ catch(err){alert('File không hợp lệ. Hãy chọn file sao lưu JSON từ My Little Archive.')}
+ e.target.value='';
+};
+render();
+</script>
+</body>
+</html>
